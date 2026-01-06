@@ -91,7 +91,7 @@ if (!existsState(PRE_DP+'.'+DP_Check)) { createDP(DP_Check); }
 
 //Start des Scripts
     const ScriptVersion = "V2.0.7";
-    const dayOfYear = date => Math.floor((date - new Date(date.getFullYear(), 0, 0)) / 1000 / 60 / 60 / 24);
+    const dayOfYear = date => Math.floor((date.getTime() - new Date(date.getFullYear(), 0, 0).getTime()) / 86400000);
     let Tiefstwert, Hoechstwert, Temp_Durchschnitt, Max_Windboee, Max_Regenmenge, Regenmenge_Monat, warme_Tage, Sommertage;
     let heisse_Tage, Frost_Tage, kalte_Tage, Eistage, sehr_kalte_Tage, Wuestentage, Tropennaechte, Trockenperiode_akt;
     let kalte_Tage_Jahr, warme_Tage_Jahr, Sommertage_Jahr, heisse_Tage_Jahr, Frosttage_Jahr, Eistage_Jahr, sehrkalte_Tage_Jahr, Wuestentage_Jahr, Tropennaechte_Jahr;
@@ -728,7 +728,9 @@ async function Template_Rekordwerte(DatenPunkt, DatenPunktName) {
     } else { REKORDWERTEAUSGABE = REKORDWERTE_AUSGABEFORMAT; }
 
     //[TAG]
-    REKORDWERTEAUSGABE = REKORDWERTEAUSGABE.replace("[TAG]", new Date((getState(PRE_DP+'.Rekordwerte.value.'+DatenPunkt).lc)-86400).getDate()); 
+    REKORDWERTEAUSGABE = REKORDWERTEAUSGABE.replace("[TAG]", String(new Date(getState(PRE_DP + '.Rekordwerte.value.' + DatenPunkt).lc - 86400).getDate()));
+);
+
 
     //[MONAT]
     REKORDWERTEAUSGABE = REKORDWERTEAUSGABE.replace("[MONAT]", monatsname[new Date((getState(PRE_DP+'.Rekordwerte.value.'+DatenPunkt).lc)-86400).getMonth()]);
@@ -751,18 +753,22 @@ async function Template_Rekordwerte(DatenPunkt, DatenPunktName) {
 } // end function
 
 
-//Datenpunkte anlegen
+//Datenpunkte & Ordner anlegen
+function createFolder(id, name) {
+    setObject(id, { type: 'channel', common: { name }, native: {} });
+}
+
 async function createDP(DP_Check) {
     console.log(PRE_DP + '.' + DP_Check + ' existiert nicht... Lege Datenstruktur an...');
-    createState(PRE_DP,                                           '',   { name: 'Wetterstatistik',                              type: "folder" });
-    createState(PRE_DP+'.aktueller_Monat',                        '',   { name: 'Statistik für den aktuellen Monat',            type: "folder" });
-    createState(PRE_DP+'.Vorjahres_Monat',                        '',   { name: 'Statistik für den Monat des Vorjahres',        type: "folder" });
-    createState(PRE_DP+'.Data',                                   '',   { name: 'bisherige Statistiken',                        type: "folder" });
-    createState(PRE_DP+'.VorTag',                                 '',   { name: 'Werte von Gestern',                            type: "folder" });
-    createState(PRE_DP+'.Control',                                '',   { name: 'Einstellungen, Meldungen',                     type: "folder" });
-    createState(PRE_DP+'.Jahreswerte',                            '',   { name: 'Jahresstatistik',                              type: "folder" });
-    createState(PRE_DP+'.Rekordwerte',                            '',   { name: 'Rekordwerte seit Aufzeichnungsbeginn',         type: "folder" });
-    
+    createFolder(PRE_DP, 'Wetterstatistik');
+    createFolder(PRE_DP + '.aktueller_Monat', 'Statistik für den aktuellen Monat');
+    createFolder(PRE_DP + '.Vorjahres_Monat', 'Statistik für den Monat des Vorjahres');
+    createFolder(PRE_DP + '.Data', 'bisherige Statistiken');
+    createFolder(PRE_DP + '.VorTag', 'Werte von Gestern');
+    createFolder(PRE_DP + '.Control', 'Einstellungen, Meldungen');
+    createFolder(PRE_DP + '.Jahreswerte', 'Jahresstatistik');
+    createFolder(PRE_DP + '.Rekordwerte', 'Rekordwerte seit Aufzeichnungsbeginn');
+   
     createState(PRE_DP+'.aktueller_Monat.Tiefstwert',             100,  { name: "niedrigste Temperatur",                        type: "number", role: "state", unit: "°C" });
     createState(PRE_DP+'.aktueller_Monat.Hoechstwert',            -100, { name: "höchste Temperatur",                           type: "number", role: "state", unit: "°C" });
     createState(PRE_DP+'.aktueller_Monat.Temperatur_Durchschnitt',0,    { name: "Durchschnittstemperatur",                      type: "number", role: "state", unit: "°C" });
